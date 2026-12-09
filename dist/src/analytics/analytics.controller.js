@@ -30,7 +30,8 @@ let AnalyticsController = class AnalyticsController {
         const ip = Array.isArray(ipRaw) ? ipRaw[0] : ipRaw.split(',')[0].trim();
         const userAgent = req.headers['user-agent'] || '';
         const referrer = req.headers['referer'] || '';
-        const visitorId = req.cookies?.['visitor_id'] || 'visitor_' + Math.random().toString(36).substring(2, 15);
+        const visitorId = req.cookies?.['visitor_id'] ||
+            'visitor_' + Math.random().toString(36).substring(2, 15);
         const redirectUrl = await this.analyticsService.trackClick(linkId, {
             visitorId,
             ip,
@@ -43,10 +44,17 @@ let AnalyticsController = class AnalyticsController {
         if (!redirectUrl) {
             return res.status(404).send('Link not found');
         }
-        res.cookie('visitor_id', visitorId, { maxAge: 365 * 24 * 60 * 60 * 1000, httpOnly: true, secure: true });
+        res.cookie('visitor_id', visitorId, {
+            maxAge: 365 * 24 * 60 * 60 * 1000,
+            httpOnly: true,
+            secure: true,
+        });
         return res.redirect(302, redirectUrl);
     }
     async getDashboard(workspaceId) {
+        return this.getOverview(workspaceId);
+    }
+    async getOverview(workspaceId) {
         const profile = await this.db.profile.findFirst({
             where: { workspaceId, deletedAt: null },
         });
@@ -59,6 +67,37 @@ let AnalyticsController = class AnalyticsController {
             };
         }
         return this.analyticsService.getDashboardStats(profile.id);
+    }
+    async getClicks(workspaceId) {
+        const profile = await this.db.profile.findFirst({
+            where: { workspaceId, deletedAt: null },
+        });
+        if (!profile)
+            return [];
+        return this.db.clickEvent.findMany({
+            where: { profileId: profile.id },
+            orderBy: { createdAt: 'desc' },
+            take: 50,
+            include: { link: { select: { id: true, title: true, url: true } } },
+        });
+    }
+    async getVisitors(workspaceId) {
+        const profile = await this.db.profile.findFirst({
+            where: { workspaceId, deletedAt: null },
+        });
+        if (!profile)
+            return { uniqueVisitors: 0, totalEvents: 0 };
+        const [uniqueGroups, totalEvents] = await Promise.all([
+            this.db.clickEvent.groupBy({
+                by: ['visitorId'],
+                where: { profileId: profile.id },
+            }),
+            this.db.clickEvent.count({ where: { profileId: profile.id } }),
+        ]);
+        return {
+            uniqueVisitors: uniqueGroups.length,
+            totalEvents,
+        };
     }
 };
 exports.AnalyticsController = AnalyticsController;
@@ -82,6 +121,30 @@ __decorate([
     __metadata("design:paramtypes", [String]),
     __metadata("design:returntype", Promise)
 ], AnalyticsController.prototype, "getDashboard", null);
+__decorate([
+    (0, common_1.Get)('overview'),
+    (0, common_1.UseGuards)(auth_guard_1.AuthGuard),
+    __param(0, (0, active_workspace_decorator_1.ActiveWorkspaceId)()),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [String]),
+    __metadata("design:returntype", Promise)
+], AnalyticsController.prototype, "getOverview", null);
+__decorate([
+    (0, common_1.Get)('clicks'),
+    (0, common_1.UseGuards)(auth_guard_1.AuthGuard),
+    __param(0, (0, active_workspace_decorator_1.ActiveWorkspaceId)()),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [String]),
+    __metadata("design:returntype", Promise)
+], AnalyticsController.prototype, "getClicks", null);
+__decorate([
+    (0, common_1.Get)('visitors'),
+    (0, common_1.UseGuards)(auth_guard_1.AuthGuard),
+    __param(0, (0, active_workspace_decorator_1.ActiveWorkspaceId)()),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [String]),
+    __metadata("design:returntype", Promise)
+], AnalyticsController.prototype, "getVisitors", null);
 exports.AnalyticsController = AnalyticsController = __decorate([
     (0, common_1.Controller)('analytics'),
     __metadata("design:paramtypes", [analytics_service_1.AnalyticsService,

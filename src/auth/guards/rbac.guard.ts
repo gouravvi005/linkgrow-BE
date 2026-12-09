@@ -12,10 +12,10 @@ export class RbacGuard implements CanActivate {
   constructor(private reflector: Reflector) {}
 
   async canActivate(context: ExecutionContext): Promise<boolean> {
-    const requiredPermission = this.reflector.getAllAndOverride<string>(PERMISSION_KEY, [
-      context.getHandler(),
-      context.getClass(),
-    ]);
+    const requiredPermission = this.reflector.getAllAndOverride<string>(
+      PERMISSION_KEY,
+      [context.getHandler(), context.getClass()],
+    );
 
     if (!requiredPermission) {
       return true;
@@ -23,7 +23,7 @@ export class RbacGuard implements CanActivate {
 
     const request = context.switchToHttp().getRequest();
     const memberships = request.memberships || [];
-    
+
     // Extract workspaceId from header or request parameters/body
     const workspaceId =
       request.headers['x-workspace-id'] ||
@@ -32,17 +32,22 @@ export class RbacGuard implements CanActivate {
       request.params['workspaceId'];
 
     if (!workspaceId) {
-      throw new ForbiddenException('Workspace context header x-workspace-id is missing');
+      throw new ForbiddenException(
+        'Workspace context header x-workspace-id is missing',
+      );
     }
 
     // Find membership for this workspace
-    const membership = memberships.find((m: any) => m.workspaceId === workspaceId);
+    const membership = memberships.find(
+      (m: any) => m.workspaceId === workspaceId,
+    );
     if (!membership) {
       throw new ForbiddenException('You are not a member of this workspace');
     }
 
-    // Support platform-level SUPERADMIN bypassing workspace permission checks
-    if (membership.role.name === 'SUPERADMIN') {
+    // Support platform-level SUPER_ADMIN bypassing workspace permission checks
+    const roleName = String(membership.role.name).toUpperCase();
+    if (roleName === 'SUPER_ADMIN' || roleName === 'SUPERADMIN') {
       return true;
     }
 
@@ -52,7 +57,9 @@ export class RbacGuard implements CanActivate {
     );
 
     if (!hasPermission) {
-      throw new ForbiddenException(`Missing required permission: ${requiredPermission}`);
+      throw new ForbiddenException(
+        `Missing required permission: ${requiredPermission}`,
+      );
     }
 
     return true;

@@ -34,7 +34,8 @@ let OutboundWebhookService = class OutboundWebhookService {
         });
         for (const hook of webhooks) {
             const configuredEvents = hook.events;
-            if (configuredEvents.includes(eventType) || configuredEvents.includes('*')) {
+            if (configuredEvents.includes(eventType) ||
+                configuredEvents.includes('*')) {
                 await this.webhookQueue.add('send-webhook', {
                     webhookId: hook.id,
                     url: hook.url,

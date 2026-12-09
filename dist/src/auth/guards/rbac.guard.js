@@ -19,10 +19,7 @@ let RbacGuard = class RbacGuard {
         this.reflector = reflector;
     }
     async canActivate(context) {
-        const requiredPermission = this.reflector.getAllAndOverride(require_permission_decorator_1.PERMISSION_KEY, [
-            context.getHandler(),
-            context.getClass(),
-        ]);
+        const requiredPermission = this.reflector.getAllAndOverride(require_permission_decorator_1.PERMISSION_KEY, [context.getHandler(), context.getClass()]);
         if (!requiredPermission) {
             return true;
         }
@@ -39,7 +36,8 @@ let RbacGuard = class RbacGuard {
         if (!membership) {
             throw new common_1.ForbiddenException('You are not a member of this workspace');
         }
-        if (membership.role.name === 'SUPERADMIN') {
+        const roleName = String(membership.role.name).toUpperCase();
+        if (roleName === 'SUPER_ADMIN' || roleName === 'SUPERADMIN') {
             return true;
         }
         const hasPermission = membership.role.permissions.some((rp) => rp.permission.name === requiredPermission);

@@ -19,13 +19,17 @@ export class WhatsappWorker extends WorkerHost {
 
   async process(job: Job<any>): Promise<void> {
     const { to, templateName, variables } = job.data;
-    this.logger.log(`Processing WhatsApp message to: ${to}, template: ${templateName}`);
+    this.logger.log(
+      `Processing WhatsApp message to: ${to}, template: ${templateName}`,
+    );
 
     const phoneId = this.config.get<string>('WHATSAPP_PHONE_NUMBER_ID');
     const token = this.config.get<string>('WHATSAPP_ACCESS_TOKEN');
 
     if (!phoneId || !token) {
-      this.logger.log(`Mocking WhatsApp Notification to ${to}: Template=${templateName}, Params=${variables.join(',')}`);
+      this.logger.log(
+        `Mocking WhatsApp Notification to ${to}: Template=${templateName}, Params=${variables.join(',')}`,
+      );
       return;
     }
 

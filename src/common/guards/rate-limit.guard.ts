@@ -7,7 +7,10 @@ import {
 } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
 import { CacheService } from '@/cache/cache.service';
-import { RATE_LIMIT_KEY, RateLimitOptions } from '../decorators/rate-limit.decorator';
+import {
+  RATE_LIMIT_KEY,
+  RateLimitOptions,
+} from '../decorators/rate-limit.decorator';
 
 @Injectable()
 export class RateLimitGuard implements CanActivate {
@@ -26,18 +29,18 @@ export class RateLimitGuard implements CanActivate {
     const controller = context.getClass();
 
     // Check metadata for rate limit settings
-    const options = this.reflector.getAllAndOverride<RateLimitOptions>(RATE_LIMIT_KEY, [
-      handler,
-      controller,
-    ]) || { points: 100, duration: 60 }; // Default: 100 reqs per 60s
+    const options = this.reflector.getAllAndOverride<RateLimitOptions>(
+      RATE_LIMIT_KEY,
+      [handler, controller],
+    ) || { points: 100, duration: 60 }; // Default: 100 reqs per 60s
 
     const request = context.switchToHttp().getRequest();
     const ip = request.ip || request.headers['x-forwarded-for'] || '127.0.0.1';
     const path = request.route?.path || request.url;
-    
+
     // Key prefix: rate_limit:IP:PATH
     const redisKey = `rate_limit:${ip}:${path}`;
-    
+
     const client = this.cache.getClient()!;
     const current = await client.get(redisKey);
     const currentVal = current ? parseInt(current, 10) : 0;

@@ -13,13 +13,8 @@ export class ProfilesRepository extends BaseRepository<
     super(db, db.profile);
   }
 
-  async findByWorkspaceId(workspaceId: string): Promise<Profile | null> {
-    return this.db.profile.findFirst({
-      where: { workspaceId, deletedAt: null },
-    });
-  }
-
   async findByUsername(username: string): Promise<Profile | null> {
+    if (!username) return null;
     return this.db.profile.findFirst({
       where: { username, deletedAt: null },
     });

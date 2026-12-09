@@ -5,7 +5,10 @@ import pg from 'pg';
 import { PrismaPg } from '@prisma/adapter-pg';
 
 @Injectable()
-export class DatabaseService extends PrismaClient implements OnModuleInit, OnModuleDestroy {
+export class DatabaseService
+  extends PrismaClient
+  implements OnModuleInit, OnModuleDestroy
+{
   private pool: pg.Pool;
 
   constructor(config: ConfigService) {
@@ -33,7 +36,10 @@ export class DatabaseService extends PrismaClient implements OnModuleInit, OnMod
       await this.$connect();
       console.log('Database connected successfully.');
     } catch (err: any) {
-      console.warn('Could not connect to database, continuing without db:', err.message);
+      console.warn(
+        'Could not connect to database, continuing without db:',
+        err.message,
+      );
     }
   }
 

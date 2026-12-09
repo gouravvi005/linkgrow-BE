@@ -16,7 +16,9 @@ export class WebhookWorker extends WorkerHost {
 
   async process(job: Job<any>): Promise<void> {
     const { webhookId, url, secret, eventType, payload } = job.data;
-    this.logger.log(`Processing outbound webhook: ${webhookId} to ${url} for event: ${eventType}`);
+    this.logger.log(
+      `Processing outbound webhook: ${webhookId} to ${url} for event: ${eventType}`,
+    );
 
     const timestamp = Date.now().toString();
     const body = {
@@ -45,7 +47,9 @@ export class WebhookWorker extends WorkerHost {
       this.logger.log(`Webhook delivery succeeded for hook: ${webhookId}`);
     } catch (err: any) {
       const errMsg = err.response?.data || err.message;
-      this.logger.error(`Webhook delivery failed for hook: ${webhookId}. Error: ${errMsg}`);
+      this.logger.error(
+        `Webhook delivery failed for hook: ${webhookId}. Error: ${errMsg}`,
+      );
       throw err; // Trigger standard BullMQ job retry
     }
   }

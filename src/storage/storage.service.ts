@@ -17,11 +17,14 @@ export class StorageService implements OnModuleInit {
   constructor(private readonly config: ConfigService) {}
 
   onModuleInit() {
-    const accessKeyId = this.config.get<string>('CLOUDFLARE_R2_ACCESS_KEY_ID') || '';
-    const secretAccessKey = this.config.get<string>('CLOUDFLARE_R2_SECRET_ACCESS_KEY') || '';
+    const accessKeyId =
+      this.config.get<string>('CLOUDFLARE_R2_ACCESS_KEY_ID') || '';
+    const secretAccessKey =
+      this.config.get<string>('CLOUDFLARE_R2_SECRET_ACCESS_KEY') || '';
     const endpoint = this.config.get<string>('CLOUDFLARE_R2_ENDPOINT') || '';
-    
-    this.bucketName = this.config.get<string>('CLOUDFLARE_R2_BUCKET_NAME') || '';
+
+    this.bucketName =
+      this.config.get<string>('CLOUDFLARE_R2_BUCKET_NAME') || '';
     this.publicUrl = this.config.get<string>('CLOUDFLARE_R2_PUBLIC_URL') || '';
 
     this.s3Client = new S3Client({
@@ -34,7 +37,11 @@ export class StorageService implements OnModuleInit {
     });
   }
 
-  async uploadFile(key: string, buffer: Buffer, contentType: string): Promise<string> {
+  async uploadFile(
+    key: string,
+    buffer: Buffer,
+    contentType: string,
+  ): Promise<string> {
     const command = new PutObjectCommand({
       Bucket: this.bucketName,
       Key: key,
@@ -56,12 +63,17 @@ export class StorageService implements OnModuleInit {
     await this.s3Client.send(command);
   }
 
-  async getSignedDownloadUrl(key: string, expiresInSeconds = 3600): Promise<string> {
+  async getSignedDownloadUrl(
+    key: string,
+    expiresInSeconds = 3600,
+  ): Promise<string> {
     const command = new GetObjectCommand({
       Bucket: this.bucketName,
       Key: key,
     });
 
-    return getSignedUrl(this.s3Client, command, { expiresIn: expiresInSeconds });
+    return getSignedUrl(this.s3Client, command, {
+      expiresIn: expiresInSeconds,
+    });
   }
 }

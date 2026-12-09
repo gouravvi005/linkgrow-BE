@@ -96,7 +96,9 @@ export class RolesController {
       createdAt: u.createdAt,
       lastLogin: u.lastLogin,
       emailVerified: u.emailVerified,
-      lastOnline: u.lastLogin ? Math.floor(u.lastLogin.getTime() / 1000) : Math.floor(u.createdAt.getTime() / 1000),
+      lastOnline: u.lastLogin
+        ? Math.floor(u.lastLogin.getTime() / 1000)
+        : Math.floor(u.createdAt.getTime() / 1000),
     }));
 
     return {

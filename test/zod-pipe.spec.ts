@@ -23,7 +23,7 @@ describe('Zod Validation Pipe', () => {
 
   it('should skip validation for non-body types', () => {
     const rawData = { age: 'not-a-number' };
-    const result = pipe.transform(rawData, { type: 'custom' as any });
+    const result = pipe.transform(rawData, { type: 'custom' });
     expect(result).toBe(rawData);
   });
 });

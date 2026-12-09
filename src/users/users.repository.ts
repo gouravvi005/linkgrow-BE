@@ -14,6 +14,7 @@ export class UsersRepository extends BaseRepository<
   }
 
   async findByEmail(email: string): Promise<User | null> {
+    if (!email) return null;
     return this.db.user.findFirst({
       where: { email, deletedAt: null },
     });

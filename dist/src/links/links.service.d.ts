@@ -1,29 +1,15 @@
+import { DatabaseService } from "../database/database.service";
 import { LinksRepository } from './links.repository';
 import { CategoriesRepository } from './categories.repository';
-import { ProfilesRepository } from "../profiles/profiles.repository";
-import { CreateLinkDto, UpdateLinkDto, CreateCategoryDto, UpdateCategoryDto } from './dto/link.dto';
+import { SocialLinksRepository } from './social-links.repository';
 export declare class LinksService {
-    private readonly linksRepo;
-    private readonly categoriesRepo;
-    private readonly profilesRepo;
-    constructor(linksRepo: LinksRepository, categoriesRepo: CategoriesRepository, profilesRepo: ProfilesRepository);
-    private getProfileOrThrow;
-    createLink(workspaceId: string, dto: CreateLinkDto): Promise<{
-        url: string;
-        id: string;
-        createdAt: Date;
-        updatedAt: Date;
-        deletedAt: Date | null;
-        title: string;
-        sortOrder: number;
-        profileId: string;
-        thumbnailUrl: string | null;
-        isPinned: boolean;
-        isArchived: boolean;
-        settings: import("@prisma/client/runtime/client").JsonValue | null;
-        categoryId: string | null;
-    }>;
-    getLinks(workspaceId: string): Promise<{
+    private readonly db;
+    readonly linksRepository: LinksRepository;
+    readonly categoriesRepository: CategoriesRepository;
+    readonly socialLinksRepository: SocialLinksRepository;
+    constructor(db: DatabaseService, linksRepository: LinksRepository, categoriesRepository: CategoriesRepository, socialLinksRepository: SocialLinksRepository);
+    private resolveUserProfileId;
+    findAllForUser(userId: string): Promise<{
         url: string;
         id: string;
         createdAt: Date;
@@ -38,7 +24,7 @@ export declare class LinksService {
         settings: import("@prisma/client/runtime/client").JsonValue | null;
         categoryId: string | null;
     }[]>;
-    updateLink(workspaceId: string, id: string, dto: UpdateLinkDto): Promise<{
+    findOneForUser(userId: string, linkId: string): Promise<{
         url: string;
         id: string;
         createdAt: Date;
@@ -53,7 +39,7 @@ export declare class LinksService {
         settings: import("@prisma/client/runtime/client").JsonValue | null;
         categoryId: string | null;
     }>;
-    deleteLink(workspaceId: string, id: string): Promise<{
+    createForUser(userId: string, data: any): Promise<{
         url: string;
         id: string;
         createdAt: Date;
@@ -68,16 +54,37 @@ export declare class LinksService {
         settings: import("@prisma/client/runtime/client").JsonValue | null;
         categoryId: string | null;
     }>;
-    createCategory(workspaceId: string, dto: CreateCategoryDto): Promise<{
+    updateForUser(userId: string, linkId: string, data: any): Promise<{
+        url: string;
         id: string;
-        name: string;
         createdAt: Date;
         updatedAt: Date;
         deletedAt: Date | null;
+        title: string;
         sortOrder: number;
         profileId: string;
+        thumbnailUrl: string | null;
+        isPinned: boolean;
+        isArchived: boolean;
+        settings: import("@prisma/client/runtime/client").JsonValue | null;
+        categoryId: string | null;
     }>;
-    getCategories(workspaceId: string): Promise<{
+    deleteForUser(userId: string, linkId: string): Promise<{
+        url: string;
+        id: string;
+        createdAt: Date;
+        updatedAt: Date;
+        deletedAt: Date | null;
+        title: string;
+        sortOrder: number;
+        profileId: string;
+        thumbnailUrl: string | null;
+        isPinned: boolean;
+        isArchived: boolean;
+        settings: import("@prisma/client/runtime/client").JsonValue | null;
+        categoryId: string | null;
+    }>;
+    getCategories(userId: string): Promise<{
         id: string;
         name: string;
         createdAt: Date;
@@ -86,7 +93,10 @@ export declare class LinksService {
         sortOrder: number;
         profileId: string;
     }[]>;
-    updateCategory(workspaceId: string, id: string, dto: UpdateCategoryDto): Promise<{
+    createCategory(userId: string, data: {
+        name: string;
+        sortOrder?: number;
+    }): Promise<{
         id: string;
         name: string;
         createdAt: Date;
@@ -95,7 +105,10 @@ export declare class LinksService {
         sortOrder: number;
         profileId: string;
     }>;
-    deleteCategory(workspaceId: string, id: string): Promise<{
+    updateCategory(userId: string, id: string, data: {
+        name?: string;
+        sortOrder?: number;
+    }): Promise<{
         id: string;
         name: string;
         createdAt: Date;
@@ -103,5 +116,62 @@ export declare class LinksService {
         deletedAt: Date | null;
         sortOrder: number;
         profileId: string;
+    }>;
+    deleteCategory(userId: string, id: string): Promise<{
+        id: string;
+        name: string;
+        createdAt: Date;
+        updatedAt: Date;
+        deletedAt: Date | null;
+        sortOrder: number;
+        profileId: string;
+    }>;
+    getSocialLinks(userId: string): Promise<{
+        url: string;
+        id: string;
+        createdAt: Date;
+        updatedAt: Date;
+        deletedAt: Date | null;
+        sortOrder: number;
+        profileId: string;
+        platform: string;
+    }[]>;
+    createSocialLink(userId: string, data: {
+        platform: string;
+        url: string;
+        sortOrder?: number;
+    }): Promise<{
+        url: string;
+        id: string;
+        createdAt: Date;
+        updatedAt: Date;
+        deletedAt: Date | null;
+        sortOrder: number;
+        profileId: string;
+        platform: string;
+    }>;
+    updateSocialLink(userId: string, id: string, data: {
+        platform?: string;
+        url?: string;
+        sortOrder?: number;
+    }): Promise<{
+        url: string;
+        id: string;
+        createdAt: Date;
+        updatedAt: Date;
+        deletedAt: Date | null;
+        sortOrder: number;
+        profileId: string;
+        platform: string;
+    }>;
+    deleteSocialLink(userId: string, id: string): Promise<{
+        url: string;
+        id: string;
+        createdAt: Date;
+        updatedAt: Date;
+        deletedAt: Date | null;
+        sortOrder: number;
+        profileId: string;
+        platform: string;
     }>;
 }

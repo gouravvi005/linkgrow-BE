@@ -18,6 +18,8 @@ let UsersRepository = class UsersRepository extends base_repository_1.BaseReposi
         super(db, db.user);
     }
     async findByEmail(email) {
+        if (!email)
+            return null;
         return this.db.user.findFirst({
             where: { email, deletedAt: null },
         });

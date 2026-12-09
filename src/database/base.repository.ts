@@ -16,6 +16,13 @@ export abstract class BaseRepository<T, CreateDto, UpdateDto> {
     });
   }
 
+  async findFirst(options: any = {}): Promise<T | null> {
+    return this.model.findFirst({
+      ...options,
+      where: { ...(options?.where || {}), deletedAt: null },
+    });
+  }
+
   async findMany(where: any = {}, options: any = {}): Promise<T[]> {
     return this.model.findMany({
       where: { ...where, deletedAt: null },

@@ -18,7 +18,9 @@ let ZodValidationPipe = class ZodValidationPipe {
         this.schema = schema;
     }
     transform(value, metadata) {
-        if (metadata.type !== 'body' && metadata.type !== 'query' && metadata.type !== 'param') {
+        if (metadata.type !== 'body' &&
+            metadata.type !== 'query' &&
+            metadata.type !== 'param') {
             return value;
         }
         const result = this.schema.safeParse(value);

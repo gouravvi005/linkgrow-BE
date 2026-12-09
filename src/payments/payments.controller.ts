@@ -48,7 +48,10 @@ export class PaymentsController {
   }
 
   @Post('webhooks/stripe')
-  async stripeWebhook(@Req() req: Request, @Headers('stripe-signature') signature: string) {
+  async stripeWebhook(
+    @Req() req: Request,
+    @Headers('stripe-signature') signature: string,
+  ) {
     if (!signature) {
       throw new BadRequestException('Missing stripe signature header');
     }

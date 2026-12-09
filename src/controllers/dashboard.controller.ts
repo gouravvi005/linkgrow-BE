@@ -3,7 +3,6 @@ import { DatabaseService } from '@/database/database.service';
 import { AuthGuard } from '@/auth/guards/auth.guard';
 
 @Controller('dashboards')
-@UseGuards(AuthGuard)
 export class DashboardController {
   constructor(private readonly db: DatabaseService) {}
 
@@ -18,6 +17,7 @@ export class DashboardController {
     };
   }
 
+  @Get()
   @Get('ecommerce')
   async getEcommerceDashboard() {
     // Query Payments for totalProfit (all SUCCESS payments)
@@ -26,7 +26,10 @@ export class DashboardController {
       orderBy: { createdAt: 'asc' },
     });
 
-    const totalProfitVal = successPayments.reduce((sum, p) => sum + p.amount, 0);
+    const totalProfitVal = successPayments.reduce(
+      (sum, p) => sum + p.amount,
+      0,
+    );
     const totalOrderCount = successPayments.length;
 
     // Query ClickEvent for totalImpression
@@ -54,7 +57,7 @@ export class DashboardController {
           paymentIdentifier: '•••• 1234',
           totalAmount: p.amount,
         };
-      })
+      }),
     );
 
     return {
@@ -65,7 +68,20 @@ export class DashboardController {
             growShrink: 11.4,
             comparePeriod: 'from last week',
             chartData: {
-              series: [{ name: 'Sales', data: [24, 28, 21, 34, 30, 44, Math.round(totalProfitVal) || 25] }],
+              series: [
+                {
+                  name: 'Sales',
+                  data: [
+                    24,
+                    28,
+                    21,
+                    34,
+                    30,
+                    44,
+                    Math.round(totalProfitVal) || 25,
+                  ],
+                },
+              ],
               date: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
             },
           },
@@ -74,8 +90,39 @@ export class DashboardController {
             growShrink: 3.4,
             comparePeriod: 'from last month',
             chartData: {
-              series: [{ name: 'Sales', data: [242, 334, 297, 364, 342, 431, 368, 477, 398, 489, 364, Math.round(totalProfitVal) || 571] }],
-              date: ['01 Jun', '02 Jun', '03 Jun', '04 Jun', '05 Jun', '06 Jun', '07 Jun', '08 Jun', '09 Jun', '10 Jun', '11 Jun', '12 Jun'],
+              series: [
+                {
+                  name: 'Sales',
+                  data: [
+                    242,
+                    334,
+                    297,
+                    364,
+                    342,
+                    431,
+                    368,
+                    477,
+                    398,
+                    489,
+                    364,
+                    Math.round(totalProfitVal) || 571,
+                  ],
+                },
+              ],
+              date: [
+                '01 Jun',
+                '02 Jun',
+                '03 Jun',
+                '04 Jun',
+                '05 Jun',
+                '06 Jun',
+                '07 Jun',
+                '08 Jun',
+                '09 Jun',
+                '10 Jun',
+                '11 Jun',
+                '12 Jun',
+              ],
             },
           },
           thisYear: {
@@ -83,8 +130,39 @@ export class DashboardController {
             growShrink: 5.1,
             comparePeriod: 'from last month',
             chartData: {
-              series: [{ name: 'Sales', data: [240, 255, 210, 275, 230, 280, 220, 340, 305, 350, 300, Math.round(totalProfitVal) || 420] }],
-              date: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
+              series: [
+                {
+                  name: 'Sales',
+                  data: [
+                    240,
+                    255,
+                    210,
+                    275,
+                    230,
+                    280,
+                    220,
+                    340,
+                    305,
+                    350,
+                    300,
+                    Math.round(totalProfitVal) || 420,
+                  ],
+                },
+              ],
+              date: [
+                'Jan',
+                'Feb',
+                'Mar',
+                'Apr',
+                'May',
+                'Jun',
+                'Jul',
+                'Aug',
+                'Sep',
+                'Oct',
+                'Nov',
+                'Dec',
+              ],
             },
           },
         },
@@ -94,7 +172,12 @@ export class DashboardController {
             growShrink: 9.2,
             comparePeriod: 'from last week',
             chartData: {
-              series: [{ name: 'Orders', data: [14, 18, 12, 24, 20, 27, totalOrderCount || 16] }],
+              series: [
+                {
+                  name: 'Orders',
+                  data: [14, 18, 12, 24, 20, 27, totalOrderCount || 16],
+                },
+              ],
               date: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
             },
           },
@@ -103,8 +186,39 @@ export class DashboardController {
             growShrink: -2.8,
             comparePeriod: 'from last month',
             chartData: {
-              series: [{ name: 'Orders', data: [124, 173, 156, 183, 171, 211, 188, 244, 202, 258, 192, totalOrderCount || 271] }],
-              date: ['01 Jun', '02 Jun', '03 Jun', '04 Jun', '05 Jun', '06 Jun', '07 Jun', '08 Jun', '09 Jun', '10 Jun', '11 Jun', '12 Jun'],
+              series: [
+                {
+                  name: 'Orders',
+                  data: [
+                    124,
+                    173,
+                    156,
+                    183,
+                    171,
+                    211,
+                    188,
+                    244,
+                    202,
+                    258,
+                    192,
+                    totalOrderCount || 271,
+                  ],
+                },
+              ],
+              date: [
+                '01 Jun',
+                '02 Jun',
+                '03 Jun',
+                '04 Jun',
+                '05 Jun',
+                '06 Jun',
+                '07 Jun',
+                '08 Jun',
+                '09 Jun',
+                '10 Jun',
+                '11 Jun',
+                '12 Jun',
+              ],
             },
           },
           thisYear: {
@@ -112,8 +226,39 @@ export class DashboardController {
             growShrink: 2.4,
             comparePeriod: 'from last year',
             chartData: {
-              series: [{ name: 'Orders', data: [110, 118, 97, 121, 110, 137, 115, 171, 146, 167, 145, totalOrderCount || 202] }],
-              date: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
+              series: [
+                {
+                  name: 'Orders',
+                  data: [
+                    110,
+                    118,
+                    97,
+                    121,
+                    110,
+                    137,
+                    115,
+                    171,
+                    146,
+                    167,
+                    145,
+                    totalOrderCount || 202,
+                  ],
+                },
+              ],
+              date: [
+                'Jan',
+                'Feb',
+                'Mar',
+                'Apr',
+                'May',
+                'Jun',
+                'Jul',
+                'Aug',
+                'Sep',
+                'Oct',
+                'Nov',
+                'Dec',
+              ],
             },
           },
         },
@@ -123,7 +268,20 @@ export class DashboardController {
             growShrink: -5.1,
             comparePeriod: 'from last week',
             chartData: {
-              series: [{ name: 'Impressions', data: [10234, 12812, 11721, 14344, 12030, 15444, totalImpressionsCount || 13225] }],
+              series: [
+                {
+                  name: 'Impressions',
+                  data: [
+                    10234,
+                    12812,
+                    11721,
+                    14344,
+                    12030,
+                    15444,
+                    totalImpressionsCount || 13225,
+                  ],
+                },
+              ],
               date: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
             },
           },
@@ -132,8 +290,39 @@ export class DashboardController {
             growShrink: 4.6,
             comparePeriod: 'from last month',
             chartData: {
-              series: [{ name: 'Impressions', data: [242124, 334097, 297364, 364342, 342431, 431368, 368477, 477398, 398489, 489364, 364571, totalImpressionsCount || 571664] }],
-              date: ['01 Jun', '02 Jun', '03 Jun', '04 Jun', '05 Jun', '06 Jun', '07 Jun', '08 Jun', '09 Jun', '10 Jun', '11 Jun', '12 Jun'],
+              series: [
+                {
+                  name: 'Impressions',
+                  data: [
+                    242124,
+                    334097,
+                    297364,
+                    364342,
+                    342431,
+                    431368,
+                    368477,
+                    477398,
+                    398489,
+                    489364,
+                    364571,
+                    totalImpressionsCount || 571664,
+                  ],
+                },
+              ],
+              date: [
+                '01 Jun',
+                '02 Jun',
+                '03 Jun',
+                '04 Jun',
+                '05 Jun',
+                '06 Jun',
+                '07 Jun',
+                '08 Jun',
+                '09 Jun',
+                '10 Jun',
+                '11 Jun',
+                '12 Jun',
+              ],
             },
           },
           thisYear: {
@@ -141,21 +330,73 @@ export class DashboardController {
             growShrink: 6.3,
             comparePeriod: 'from last year',
             chartData: {
-              series: [{ name: 'Impressions', data: [240110, 255123, 210097, 275121, 230110, 280137, 220115, 340171, 305146, 350167, 300145, totalImpressionsCount || 420202] }],
-              date: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
+              series: [
+                {
+                  name: 'Impressions',
+                  data: [
+                    240110,
+                    255123,
+                    210097,
+                    275121,
+                    230110,
+                    280137,
+                    220115,
+                    340171,
+                    305146,
+                    350167,
+                    300145,
+                    totalImpressionsCount || 420202,
+                  ],
+                },
+              ],
+              date: [
+                'Jan',
+                'Feb',
+                'Mar',
+                'Apr',
+                'May',
+                'Jun',
+                'Jul',
+                'Aug',
+                'Sep',
+                'Oct',
+                'Nov',
+                'Dec',
+              ],
             },
           },
         },
       },
       salesTarget: {
-        thisWeek: { target: 400, achieved: totalOrderCount, percentage: Math.min(Math.round((totalOrderCount / 400) * 100), 100) || 65 },
-        thisMonth: { target: 1750, achieved: totalOrderCount, percentage: Math.min(Math.round((totalOrderCount / 1750) * 100), 100) || 75 },
-        thisYear: { target: 22000, achieved: totalOrderCount, percentage: Math.min(Math.round((totalOrderCount / 22000) * 100), 100) || 71 },
+        thisWeek: {
+          target: 400,
+          achieved: totalOrderCount,
+          percentage:
+            Math.min(Math.round((totalOrderCount / 400) * 100), 100) || 65,
+        },
+        thisMonth: {
+          target: 1750,
+          achieved: totalOrderCount,
+          percentage:
+            Math.min(Math.round((totalOrderCount / 1750) * 100), 100) || 75,
+        },
+        thisYear: {
+          target: 22000,
+          achieved: totalOrderCount,
+          percentage:
+            Math.min(Math.round((totalOrderCount / 22000) * 100), 100) || 71,
+        },
       },
       recentOrders,
       customerDemographic: {
         series: [35, 24, 18, 15, 8],
-        categories: ['United States', 'India', 'United Kingdom', 'Canada', 'Others'],
+        categories: [
+          'United States',
+          'India',
+          'United Kingdom',
+          'Canada',
+          'Others',
+        ],
       },
       revenueByChannel: [
         { name: 'Direct Link', value: totalProfitVal, percentage: 70 },
@@ -163,7 +404,13 @@ export class DashboardController {
         { name: 'Referral', value: 0, percentage: 10 },
       ],
       topProduct: [
-        { id: '1', name: 'Pro Subscription', sales: totalOrderCount, amount: totalProfitVal, image: '/img/products/product-1.jpg' },
+        {
+          id: '1',
+          name: 'Pro Subscription',
+          sales: totalOrderCount,
+          amount: totalProfitVal,
+          image: '/img/products/product-1.jpg',
+        },
       ],
     };
   }

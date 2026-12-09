@@ -16,63 +16,120 @@ exports.ProfilesController = void 0;
 const common_1 = require("@nestjs/common");
 const auth_guard_1 = require("../auth/guards/auth.guard");
 const profiles_service_1 = require("./profiles.service");
-const active_workspace_decorator_1 = require("../auth/decorators/active-workspace.decorator");
-const zod_validation_pipe_1 = require("../common/pipes/zod-validation.pipe");
-const profile_dto_1 = require("./dto/profile.dto");
 let ProfilesController = class ProfilesController {
     profilesService;
     constructor(profilesService) {
         this.profilesService = profilesService;
     }
-    async getProfile(workspaceId) {
-        return this.profilesService.getProfileByWorkspace(workspaceId);
+    async getMyProfile(req) {
+        const userId = req.user?.id || req.session?.userId;
+        return this.profilesService.getMyProfile(userId);
     }
-    async createProfile(workspaceId, body) {
-        return this.profilesService.createProfile(workspaceId, body);
+    async findByUsername(username) {
+        return this.profilesService.findByUsername(username);
     }
-    async updateProfile(workspaceId, body) {
-        return this.profilesService.updateProfile(workspaceId, body);
+    async findById(id) {
+        return this.profilesService.findById(id);
     }
-    async getPublicProfile(username) {
-        return this.profilesService.getPublicProfile(username);
+    async findAll() {
+        return this.profilesService.getAllProfiles();
+    }
+    async createProfile(body, req) {
+        const userId = req.user?.id || req.session?.userId;
+        return this.profilesService.createProfile(body, userId);
+    }
+    async updateMyProfile(body, req) {
+        const userId = req.user?.id || req.session?.userId;
+        return this.profilesService.updateProfile(undefined, body, userId);
+    }
+    async toggleStatus(id) {
+        return this.profilesService.toggleStatus(id);
+    }
+    async updateProfile(id, body, req) {
+        const userId = req.user?.id || req.session?.userId;
+        return this.profilesService.updateProfile(id, body, userId);
+    }
+    async deleteProfile(id) {
+        return this.profilesService.deleteProfile(id);
     }
 };
 exports.ProfilesController = ProfilesController;
 __decorate([
-    (0, common_1.Get)(),
+    (0, common_1.Get)('me'),
     (0, common_1.UseGuards)(auth_guard_1.AuthGuard),
-    __param(0, (0, active_workspace_decorator_1.ActiveWorkspaceId)()),
+    __param(0, (0, common_1.Req)()),
     __metadata("design:type", Function),
-    __metadata("design:paramtypes", [String]),
+    __metadata("design:paramtypes", [Object]),
     __metadata("design:returntype", Promise)
-], ProfilesController.prototype, "getProfile", null);
+], ProfilesController.prototype, "getMyProfile", null);
 __decorate([
-    (0, common_1.Post)(),
-    (0, common_1.UseGuards)(auth_guard_1.AuthGuard),
-    __param(0, (0, active_workspace_decorator_1.ActiveWorkspaceId)()),
-    __param(1, (0, common_1.Body)(new zod_validation_pipe_1.ZodValidationPipe(profile_dto_1.createProfileSchema))),
-    __metadata("design:type", Function),
-    __metadata("design:paramtypes", [String, Object]),
-    __metadata("design:returntype", Promise)
-], ProfilesController.prototype, "createProfile", null);
-__decorate([
-    (0, common_1.Patch)(),
-    (0, common_1.UseGuards)(auth_guard_1.AuthGuard),
-    __param(0, (0, active_workspace_decorator_1.ActiveWorkspaceId)()),
-    __param(1, (0, common_1.Body)(new zod_validation_pipe_1.ZodValidationPipe(profile_dto_1.updateProfileSchema))),
-    __metadata("design:type", Function),
-    __metadata("design:paramtypes", [String, Object]),
-    __metadata("design:returntype", Promise)
-], ProfilesController.prototype, "updateProfile", null);
-__decorate([
-    (0, common_1.Get)('public/:username'),
+    (0, common_1.Get)('handle/:username'),
     __param(0, (0, common_1.Param)('username')),
     __metadata("design:type", Function),
     __metadata("design:paramtypes", [String]),
     __metadata("design:returntype", Promise)
-], ProfilesController.prototype, "getPublicProfile", null);
+], ProfilesController.prototype, "findByUsername", null);
+__decorate([
+    (0, common_1.Get)(':id'),
+    (0, common_1.UseGuards)(auth_guard_1.AuthGuard),
+    __param(0, (0, common_1.Param)('id')),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [String]),
+    __metadata("design:returntype", Promise)
+], ProfilesController.prototype, "findById", null);
+__decorate([
+    (0, common_1.Get)(),
+    (0, common_1.UseGuards)(auth_guard_1.AuthGuard),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", []),
+    __metadata("design:returntype", Promise)
+], ProfilesController.prototype, "findAll", null);
+__decorate([
+    (0, common_1.Post)(),
+    (0, common_1.UseGuards)(auth_guard_1.AuthGuard),
+    __param(0, (0, common_1.Body)()),
+    __param(1, (0, common_1.Req)()),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [Object, Object]),
+    __metadata("design:returntype", Promise)
+], ProfilesController.prototype, "createProfile", null);
+__decorate([
+    (0, common_1.Patch)('me'),
+    (0, common_1.UseGuards)(auth_guard_1.AuthGuard),
+    __param(0, (0, common_1.Body)()),
+    __param(1, (0, common_1.Req)()),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [Object, Object]),
+    __metadata("design:returntype", Promise)
+], ProfilesController.prototype, "updateMyProfile", null);
+__decorate([
+    (0, common_1.Patch)(':id/toggle-status'),
+    (0, common_1.UseGuards)(auth_guard_1.AuthGuard),
+    __param(0, (0, common_1.Param)('id')),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [String]),
+    __metadata("design:returntype", Promise)
+], ProfilesController.prototype, "toggleStatus", null);
+__decorate([
+    (0, common_1.Patch)(':id'),
+    (0, common_1.UseGuards)(auth_guard_1.AuthGuard),
+    __param(0, (0, common_1.Param)('id')),
+    __param(1, (0, common_1.Body)()),
+    __param(2, (0, common_1.Req)()),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [String, Object, Object]),
+    __metadata("design:returntype", Promise)
+], ProfilesController.prototype, "updateProfile", null);
+__decorate([
+    (0, common_1.Delete)(':id'),
+    (0, common_1.UseGuards)(auth_guard_1.AuthGuard),
+    __param(0, (0, common_1.Param)('id')),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [String]),
+    __metadata("design:returntype", Promise)
+], ProfilesController.prototype, "deleteProfile", null);
 exports.ProfilesController = ProfilesController = __decorate([
-    (0, common_1.Controller)('profile'),
+    (0, common_1.Controller)('profiles'),
     __metadata("design:paramtypes", [profiles_service_1.ProfilesService])
 ], ProfilesController);
 //# sourceMappingURL=profiles.controller.js.map

@@ -17,12 +17,9 @@ let ProfilesRepository = class ProfilesRepository extends base_repository_1.Base
     constructor(db) {
         super(db, db.profile);
     }
-    async findByWorkspaceId(workspaceId) {
-        return this.db.profile.findFirst({
-            where: { workspaceId, deletedAt: null },
-        });
-    }
     async findByUsername(username) {
+        if (!username)
+            return null;
         return this.db.profile.findFirst({
             where: { username, deletedAt: null },
         });

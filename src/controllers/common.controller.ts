@@ -1,5 +1,8 @@
 ﻿import { Controller, Get, Query } from '@nestjs/common';
-import { notificationListData, searchQueryPoolData } from '../mock-data/commonData';
+import {
+  notificationListData,
+  searchQueryPoolData,
+} from '../mock-data/commonData';
 import wildCardSearch from '../utils/wildCardSearch';
 
 @Controller()

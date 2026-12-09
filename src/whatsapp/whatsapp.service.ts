@@ -8,7 +8,11 @@ export class WhatsappService {
     @InjectQueue('whatsapp-processing') private readonly whatsappQueue: Queue,
   ) {}
 
-  async sendNotification(to: string, templateName: string, variables: string[]): Promise<void> {
+  async sendNotification(
+    to: string,
+    templateName: string,
+    variables: string[],
+  ): Promise<void> {
     await this.whatsappQueue.add('send-whatsapp', {
       to,
       templateName,

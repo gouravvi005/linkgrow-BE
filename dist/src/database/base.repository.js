@@ -16,6 +16,12 @@ class BaseRepository {
             where: { id, deletedAt: null },
         });
     }
+    async findFirst(options = {}) {
+        return this.model.findFirst({
+            ...options,
+            where: { ...(options?.where || {}), deletedAt: null },
+        });
+    }
     async findMany(where = {}, options = {}) {
         return this.model.findMany({
             where: { ...where, deletedAt: null },

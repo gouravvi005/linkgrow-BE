@@ -37,9 +37,7 @@ export class FileController {
     }
 
     if (filesIncluded.length > 0) {
-      list = fileListData.filter((file) =>
-        filesIncluded.includes(file.id),
-      );
+      list = fileListData.filter((file) => filesIncluded.includes(file.id));
       const dir = fileListData.find((file) => file.id === id);
 
       if (dir && directoryIdList.includes(id)) {

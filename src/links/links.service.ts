@@ -1,125 +1,208 @@
-import { Injectable, ForbiddenException, NotFoundException } from '@nestjs/common';
+import {
+  Injectable,
+  NotFoundException,
+  ForbiddenException,
+} from '@nestjs/common';
+import { DatabaseService } from '@/database/database.service';
 import { LinksRepository } from './links.repository';
 import { CategoriesRepository } from './categories.repository';
-import { ProfilesRepository } from '@/profiles/profiles.repository';
-import { CreateLinkDto, UpdateLinkDto, CreateCategoryDto, UpdateCategoryDto } from './dto/link.dto';
+import { SocialLinksRepository } from './social-links.repository';
 
 @Injectable()
 export class LinksService {
   constructor(
-    private readonly linksRepo: LinksRepository,
-    private readonly categoriesRepo: CategoriesRepository,
-    private readonly profilesRepo: ProfilesRepository,
+    private readonly db: DatabaseService,
+    public readonly linksRepository: LinksRepository,
+    public readonly categoriesRepository: CategoriesRepository,
+    public readonly socialLinksRepository: SocialLinksRepository,
   ) {}
 
-  private async getProfileOrThrow(workspaceId: string) {
-    const profile = await this.profilesRepo.findByWorkspaceId(workspaceId);
+  private async resolveUserProfileId(userId: string): Promise<string> {
+    const membership = await this.db.workspaceMember.findFirst({
+      where: { userId },
+      orderBy: { createdAt: 'asc' },
+    });
+    if (!membership) {
+      throw new ForbiddenException('No workspace found for this user');
+    }
+
+    let profile = await this.db.profile.findFirst({
+      where: { workspaceId: membership.workspaceId, deletedAt: null },
+    });
+
     if (!profile) {
-      throw new NotFoundException('Profile not found for this workspace. Initialize one first.');
-    }
-    return profile;
-  }
-
-  // --- Links CRUD ---
-  async createLink(workspaceId: string, dto: CreateLinkDto) {
-    const profile = await this.getProfileOrThrow(workspaceId);
-
-    // If categoryId is specified, ensure it belongs to this profile
-    if (dto.categoryId) {
-      const category = await this.categoriesRepo.findById(dto.categoryId);
-      if (!category || category.profileId !== profile.id) {
-        throw new NotFoundException('Category not found for this profile');
-      }
+      const user = await this.db.user.findUnique({ where: { id: userId } });
+      profile = await this.db.profile.create({
+        data: {
+          workspaceId: membership.workspaceId,
+          username: user?.username || `user_${userId.slice(0, 8)}`,
+          title: user?.name || 'My Profile',
+          isPublished: true,
+        },
+      });
     }
 
-    return this.linksRepo.create({
-      profile: { connect: { id: profile.id } },
-      title: dto.title,
-      url: dto.url,
-      thumbnailUrl: dto.thumbnailUrl || null,
-      isPinned: dto.isPinned || false,
-      sortOrder: dto.sortOrder || 0,
-      settings: dto.settings || {},
-      category: dto.categoryId ? { connect: { id: dto.categoryId } } : undefined,
-    } as any);
+    return profile.id;
   }
 
-  async getLinks(workspaceId: string) {
-    const profile = await this.getProfileOrThrow(workspaceId);
-    return this.linksRepo.findByProfileId(profile.id);
+  async findAllForUser(userId: string) {
+    const profileId = await this.resolveUserProfileId(userId);
+    return this.db.link.findMany({
+      where: { profileId, deletedAt: null },
+      orderBy: [{ sortOrder: 'asc' }, { createdAt: 'desc' }],
+    });
   }
 
-  async updateLink(workspaceId: string, id: string, dto: UpdateLinkDto) {
-    const profile = await this.getProfileOrThrow(workspaceId);
-    const link = await this.linksRepo.findById(id);
-
-    if (!link || link.profileId !== profile.id) {
-      throw new NotFoundException('Link not found in this workspace');
+  async findOneForUser(userId: string, linkId: string) {
+    const profileId = await this.resolveUserProfileId(userId);
+    const link = await this.db.link.findFirst({
+      where: { id: linkId, profileId, deletedAt: null },
+    });
+    if (!link) {
+      throw new NotFoundException('Link not found');
     }
-
-    if (dto.categoryId) {
-      const category = await this.categoriesRepo.findById(dto.categoryId);
-      if (!category || category.profileId !== profile.id) {
-        throw new NotFoundException('Category not found for this profile');
-      }
-    }
-
-    const { categoryId, ...rest } = dto;
-    return this.linksRepo.update(id, {
-      ...rest,
-      category: categoryId ? { connect: { id: categoryId } } : categoryId === null ? { disconnect: true } : undefined,
-    } as any);
+    return link;
   }
 
-  async deleteLink(workspaceId: string, id: string) {
-    const profile = await this.getProfileOrThrow(workspaceId);
-    const link = await this.linksRepo.findById(id);
-
-    if (!link || link.profileId !== profile.id) {
-      throw new NotFoundException('Link not found in this workspace');
-    }
-
-    return this.linksRepo.softDelete(id);
+  async createForUser(userId: string, data: any) {
+    const profileId = await this.resolveUserProfileId(userId);
+    return this.db.link.create({
+      data: {
+        profileId,
+        title: data.title,
+        url: data.url,
+        categoryId: data.categoryId || null,
+        thumbnailUrl: data.thumbnailUrl || null,
+        isPinned: data.isPinned ?? false,
+        sortOrder: data.sortOrder ?? 0,
+        settings: data.settings ?? undefined,
+      },
+    });
   }
 
-  // --- Categories CRUD ---
-  async createCategory(workspaceId: string, dto: CreateCategoryDto) {
-    const profile = await this.getProfileOrThrow(workspaceId);
-
-    return this.categoriesRepo.create({
-      profile: { connect: { id: profile.id } },
-      name: dto.name,
-      sortOrder: dto.sortOrder || 0,
-    } as any);
+  async updateForUser(userId: string, linkId: string, data: any) {
+    await this.findOneForUser(userId, linkId);
+    return this.db.link.update({
+      where: { id: linkId },
+      data: {
+        ...(data.title !== undefined ? { title: data.title } : {}),
+        ...(data.url !== undefined ? { url: data.url } : {}),
+        ...(data.categoryId !== undefined
+          ? { categoryId: data.categoryId }
+          : {}),
+        ...(data.thumbnailUrl !== undefined
+          ? { thumbnailUrl: data.thumbnailUrl }
+          : {}),
+        ...(data.isPinned !== undefined ? { isPinned: data.isPinned } : {}),
+        ...(data.isArchived !== undefined
+          ? { isArchived: data.isArchived }
+          : {}),
+        ...(data.sortOrder !== undefined ? { sortOrder: data.sortOrder } : {}),
+        ...(data.settings !== undefined ? { settings: data.settings } : {}),
+      },
+    });
   }
 
-  async getCategories(workspaceId: string) {
-    const profile = await this.getProfileOrThrow(workspaceId);
-    return this.categoriesRepo.findByProfileId(profile.id);
+  async deleteForUser(userId: string, linkId: string) {
+    await this.findOneForUser(userId, linkId);
+    return this.db.link.update({
+      where: { id: linkId },
+      data: { deletedAt: new Date() },
+    });
   }
 
-  async updateCategory(workspaceId: string, id: string, dto: UpdateCategoryDto) {
-    const profile = await this.getProfileOrThrow(workspaceId);
-    const category = await this.categoriesRepo.findById(id);
-
-    if (!category || category.profileId !== profile.id) {
-      throw new NotFoundException('Category not found in this workspace');
-    }
-
-    return this.categoriesRepo.update(id, dto);
+  async getCategories(userId: string) {
+    const profileId = await this.resolveUserProfileId(userId);
+    return this.db.category.findMany({
+      where: { profileId, deletedAt: null },
+      orderBy: { sortOrder: 'asc' },
+    });
   }
 
-  async deleteCategory(workspaceId: string, id: string) {
-    const profile = await this.getProfileOrThrow(workspaceId);
-    const category = await this.categoriesRepo.findById(id);
+  async createCategory(
+    userId: string,
+    data: { name: string; sortOrder?: number },
+  ) {
+    const profileId = await this.resolveUserProfileId(userId);
+    return this.db.category.create({
+      data: {
+        profileId,
+        name: data.name,
+        sortOrder: data.sortOrder ?? 0,
+      },
+    });
+  }
 
-    if (!category || category.profileId !== profile.id) {
-      throw new NotFoundException('Category not found in this workspace');
-    }
+  async updateCategory(
+    userId: string,
+    id: string,
+    data: { name?: string; sortOrder?: number },
+  ) {
+    const profileId = await this.resolveUserProfileId(userId);
+    const cat = await this.db.category.findFirst({
+      where: { id, profileId, deletedAt: null },
+    });
+    if (!cat) throw new NotFoundException('Category not found');
+    return this.db.category.update({ where: { id }, data });
+  }
 
-    // Set referencing links category to null
-    await this.linksRepo.clearCategory(id);
+  async deleteCategory(userId: string, id: string) {
+    const profileId = await this.resolveUserProfileId(userId);
+    const cat = await this.db.category.findFirst({
+      where: { id, profileId, deletedAt: null },
+    });
+    if (!cat) throw new NotFoundException('Category not found');
+    return this.db.category.update({
+      where: { id },
+      data: { deletedAt: new Date() },
+    });
+  }
 
-    return this.categoriesRepo.softDelete(id);
+  async getSocialLinks(userId: string) {
+    const profileId = await this.resolveUserProfileId(userId);
+    return this.db.socialLink.findMany({
+      where: { profileId, deletedAt: null },
+      orderBy: { sortOrder: 'asc' },
+    });
+  }
+
+  async createSocialLink(
+    userId: string,
+    data: { platform: string; url: string; sortOrder?: number },
+  ) {
+    const profileId = await this.resolveUserProfileId(userId);
+    return this.db.socialLink.create({
+      data: {
+        profileId,
+        platform: data.platform,
+        url: data.url,
+        sortOrder: data.sortOrder ?? 0,
+      },
+    });
+  }
+
+  async updateSocialLink(
+    userId: string,
+    id: string,
+    data: { platform?: string; url?: string; sortOrder?: number },
+  ) {
+    const profileId = await this.resolveUserProfileId(userId);
+    const social = await this.db.socialLink.findFirst({
+      where: { id, profileId, deletedAt: null },
+    });
+    if (!social) throw new NotFoundException('Social link not found');
+    return this.db.socialLink.update({ where: { id }, data });
+  }
+
+  async deleteSocialLink(userId: string, id: string) {
+    const profileId = await this.resolveUserProfileId(userId);
+    const social = await this.db.socialLink.findFirst({
+      where: { id, profileId, deletedAt: null },
+    });
+    if (!social) throw new NotFoundException('Social link not found');
+    return this.db.socialLink.update({
+      where: { id },
+      data: { deletedAt: new Date() },
+    });
   }
 }

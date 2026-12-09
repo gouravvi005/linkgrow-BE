@@ -12,6 +12,7 @@ const auth_service_1 = require("./auth.service");
 const auth_controller_1 = require("./auth.controller");
 const auth_guard_1 = require("./guards/auth.guard");
 const rbac_guard_1 = require("./guards/rbac.guard");
+const roles_guard_1 = require("./guards/roles.guard");
 let AuthModule = class AuthModule {
 };
 exports.AuthModule = AuthModule;
@@ -19,8 +20,8 @@ exports.AuthModule = AuthModule = __decorate([
     (0, common_1.Global)(),
     (0, common_1.Module)({
         controllers: [auth_controller_1.AuthController],
-        providers: [auth_service_1.AuthService, auth_guard_1.AuthGuard, rbac_guard_1.RbacGuard],
-        exports: [auth_service_1.AuthService, auth_guard_1.AuthGuard, rbac_guard_1.RbacGuard],
+        providers: [auth_service_1.AuthService, auth_guard_1.AuthGuard, rbac_guard_1.RbacGuard, roles_guard_1.RolesGuard],
+        exports: [auth_service_1.AuthService, auth_guard_1.AuthGuard, rbac_guard_1.RbacGuard, roles_guard_1.RolesGuard],
     })
 ], AuthModule);
 //# sourceMappingURL=auth.module.js.map

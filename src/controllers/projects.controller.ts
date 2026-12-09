@@ -1,5 +1,11 @@
 ﻿import { Controller, Get, Param, Query } from '@nestjs/common';
-import { scrumboardData, projectListData, projectDetailsData, tasksData, issueData } from '../mock-data/projectsData';
+import {
+  scrumboardData,
+  projectListData,
+  projectDetailsData,
+  tasksData,
+  issueData,
+} from '../mock-data/projectsData';
 import { usersData } from '../mock-data/usersData';
 
 @Controller('projects')

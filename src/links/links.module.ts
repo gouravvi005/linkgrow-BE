@@ -1,14 +1,23 @@
 import { Module } from '@nestjs/common';
-import { LinksService } from './links.service';
 import { LinksController } from './links.controller';
+import { LinksService } from './links.service';
 import { LinksRepository } from './links.repository';
 import { CategoriesRepository } from './categories.repository';
-import { ProfilesModule } from '@/profiles/profiles.module';
+import { SocialLinksRepository } from './social-links.repository';
 
 @Module({
-  imports: [ProfilesModule],
   controllers: [LinksController],
-  providers: [LinksService, LinksRepository, CategoriesRepository],
-  exports: [LinksService, LinksRepository, CategoriesRepository],
+  providers: [
+    LinksService,
+    LinksRepository,
+    CategoriesRepository,
+    SocialLinksRepository,
+  ],
+  exports: [
+    LinksService,
+    LinksRepository,
+    CategoriesRepository,
+    SocialLinksRepository,
+  ],
 })
 export class LinksModule {}

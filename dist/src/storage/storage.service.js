@@ -26,7 +26,8 @@ let StorageService = class StorageService {
         const accessKeyId = this.config.get('CLOUDFLARE_R2_ACCESS_KEY_ID') || '';
         const secretAccessKey = this.config.get('CLOUDFLARE_R2_SECRET_ACCESS_KEY') || '';
         const endpoint = this.config.get('CLOUDFLARE_R2_ENDPOINT') || '';
-        this.bucketName = this.config.get('CLOUDFLARE_R2_BUCKET_NAME') || '';
+        this.bucketName =
+            this.config.get('CLOUDFLARE_R2_BUCKET_NAME') || '';
         this.publicUrl = this.config.get('CLOUDFLARE_R2_PUBLIC_URL') || '';
         this.s3Client = new client_s3_1.S3Client({
             region: 'auto',
@@ -59,7 +60,9 @@ let StorageService = class StorageService {
             Bucket: this.bucketName,
             Key: key,
         });
-        return (0, s3_request_presigner_1.getSignedUrl)(this.s3Client, command, { expiresIn: expiresInSeconds });
+        return (0, s3_request_presigner_1.getSignedUrl)(this.s3Client, command, {
+            expiresIn: expiresInSeconds,
+        });
     }
 };
 exports.StorageService = StorageService;

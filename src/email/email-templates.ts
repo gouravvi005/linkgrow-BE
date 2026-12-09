@@ -1,4 +1,7 @@
-export function getEmailTemplate(templateName: string, context: any): { subject: string; html: string } {
+export function getEmailTemplate(
+  templateName: string,
+  context: any,
+): { subject: string; html: string } {
   switch (templateName) {
     case 'welcome':
       return {

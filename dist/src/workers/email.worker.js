@@ -26,14 +26,17 @@ let EmailWorker = EmailWorker_1 = class EmailWorker extends bullmq_1.WorkerHost 
         this.config = config;
         const apiKey = this.config.get('RESEND_API_KEY') || 'mock';
         this.resend = new resend_1.Resend(apiKey);
-        this.fromEmail = this.config.get('EMAIL_FROM') || 'noreply@linkgrow.com';
+        this.fromEmail =
+            this.config.get('EMAIL_FROM') || 'noreply@linkgrow.com';
     }
     async process(job) {
         const { to, templateName, context } = job.data;
         this.logger.log(`Processing email job for: ${to}, template: ${templateName}`);
         const { subject, html } = (0, email_templates_1.getEmailTemplate)(templateName, context);
         try {
-            if (this.config.get('NODE_ENV') === 'test' || this.config.get('RESEND_API_KEY') === 're_mock_api_key_for_development') {
+            if (this.config.get('NODE_ENV') === 'test' ||
+                this.config.get('RESEND_API_KEY') ===
+                    're_mock_api_key_for_development') {
                 this.logger.log(`Mocking Email Sending: To=${to}, Subject="${subject}"`);
                 return;
             }

@@ -1,5 +1,20 @@
-﻿import { Controller, Get, Delete, Query, Param, Body, HttpCode, HttpStatus, NotFoundException } from '@nestjs/common';
-import { articleListData, categoriesData, articleList, articleDetailData } from '../mock-data/helpCenterData';
+﻿import {
+  Controller,
+  Get,
+  Delete,
+  Query,
+  Param,
+  Body,
+  HttpCode,
+  HttpStatus,
+  NotFoundException,
+} from '@nestjs/common';
+import {
+  articleListData,
+  categoriesData,
+  articleList,
+  articleDetailData,
+} from '../mock-data/helpCenterData';
 import wildCardSearch from '../utils/wildCardSearch';
 import sortBy, { Primer } from '../utils/sortBy';
 import paginate from '../utils/paginate';
@@ -10,10 +25,7 @@ export class HelpCenterController {
   private managedList = articleList;
 
   @Get()
-  getArticles(
-    @Query('query') query = '',
-    @Query('topic') topic = '',
-  ) {
+  getArticles(@Query('query') query = '', @Query('topic') topic = '') {
     const list = [...this.articles];
 
     if (query) {
@@ -51,14 +63,10 @@ export class HelpCenterController {
     if (sortKey) {
       if (sortKey !== 'updateTimeStamp') {
         data.sort(
-          sortBy(sortKey, order === 'desc', (a) =>
-            (a as string).toUpperCase(),
-          ),
+          sortBy(sortKey, order === 'desc', (a) => (a as string).toUpperCase()),
         );
       } else {
-        data.sort(
-          sortBy(sortKey, order === 'desc', parseInt as Primer),
-        );
+        data.sort(sortBy(sortKey, order === 'desc', parseInt as Primer));
       }
     }
 
@@ -73,11 +81,7 @@ export class HelpCenterController {
       total = data.length;
     }
 
-    data = paginate(
-      data,
-      parseInt(pageSize),
-      parseInt(pageIndex),
-    );
+    data = paginate(data, parseInt(pageSize), parseInt(pageIndex));
 
     return {
       list: data,
@@ -105,9 +109,9 @@ export class HelpCenterController {
       this.articles = this.articles.filter(
         (item) => !articleIds.includes(item.id),
       );
-      const filteredManaged = this.managedList.getList().filter(
-        (item) => !articleIds.includes(item.id),
-      );
+      const filteredManaged = this.managedList
+        .getList()
+        .filter((item) => !articleIds.includes(item.id));
       this.managedList.setList(filteredManaged);
     }
     return {};

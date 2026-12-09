@@ -27,10 +27,7 @@ let RateLimitGuard = class RateLimitGuard {
         }
         const handler = context.getHandler();
         const controller = context.getClass();
-        const options = this.reflector.getAllAndOverride(rate_limit_decorator_1.RATE_LIMIT_KEY, [
-            handler,
-            controller,
-        ]) || { points: 100, duration: 60 };
+        const options = this.reflector.getAllAndOverride(rate_limit_decorator_1.RATE_LIMIT_KEY, [handler, controller]) || { points: 100, duration: 60 };
         const request = context.switchToHttp().getRequest();
         const ip = request.ip || request.headers['x-forwarded-for'] || '127.0.0.1';
         const path = request.route?.path || request.url;

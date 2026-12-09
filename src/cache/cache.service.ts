@@ -1,4 +1,9 @@
-import { Injectable, Logger, OnModuleDestroy, OnModuleInit } from '@nestjs/common';
+import {
+  Injectable,
+  Logger,
+  OnModuleDestroy,
+  OnModuleInit,
+} from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import Redis from 'ioredis';
 
@@ -37,11 +42,15 @@ export class CacheService implements OnModuleInit, OnModuleDestroy {
       });
 
       this.client.connect().catch((err) => {
-        this.logger.warn(`Redis unavailable: ${err.message} — running without cache`);
+        this.logger.warn(
+          `Redis unavailable: ${err.message} — running without cache`,
+        );
         this.available = false;
       });
     } catch (err: any) {
-      this.logger.warn(`Redis init failed: ${err.message} — running without cache`);
+      this.logger.warn(
+        `Redis init failed: ${err.message} — running without cache`,
+      );
     }
   }
 
@@ -88,7 +97,11 @@ export class CacheService implements OnModuleInit, OnModuleDestroy {
     return this.client!.expire(key, seconds);
   }
 
-  async hincrby(key: string, field: string, increment: number): Promise<number> {
+  async hincrby(
+    key: string,
+    field: string,
+    increment: number,
+  ): Promise<number> {
     if (!this.isAvailable()) return 0;
     return this.client!.hincrby(key, field, increment);
   }

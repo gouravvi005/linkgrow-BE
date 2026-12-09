@@ -1,4 +1,14 @@
-import { Controller, Get, Query, Param, NotFoundException, UseGuards, Patch, Body, Delete } from '@nestjs/common';
+import {
+  Controller,
+  Get,
+  Query,
+  Param,
+  NotFoundException,
+  UseGuards,
+  Patch,
+  Body,
+  Delete,
+} from '@nestjs/common';
 import { DatabaseService } from '@/database/database.service';
 import { AuthGuard } from '@/auth/guards/auth.guard';
 
@@ -62,8 +72,15 @@ export class CustomersController {
       createdAt: u.createdAt,
       lastLogin: u.lastLogin,
       emailVerified: u.emailVerified,
-      totalSpending: u.subscription === 'pro' ? 19.00 : u.subscription === 'enterprise' ? 99.00 : 0.00,
-      lastOnline: u.lastLogin ? Math.floor(u.lastLogin.getTime() / 1000) : Math.floor(u.createdAt.getTime() / 1000),
+      totalSpending:
+        u.subscription === 'pro'
+          ? 19.0
+          : u.subscription === 'enterprise'
+            ? 99.0
+            : 0.0,
+      lastOnline: u.lastLogin
+        ? Math.floor(u.lastLogin.getTime() / 1000)
+        : Math.floor(u.createdAt.getTime() / 1000),
     }));
 
     return {
@@ -117,7 +134,9 @@ export class CustomersController {
       role: user.role,
       subscription: user.subscription,
       createdAt: user.createdAt,
-      lastOnline: user.lastLogin ? Math.floor(user.lastLogin.getTime() / 1000) : Math.floor(user.createdAt.getTime() / 1000),
+      lastOnline: user.lastLogin
+        ? Math.floor(user.lastLogin.getTime() / 1000)
+        : Math.floor(user.createdAt.getTime() / 1000),
       emailVerified: user.emailVerified,
       activityLog: logs.map((l) => ({
         id: l.id,

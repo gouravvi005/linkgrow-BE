@@ -17,7 +17,11 @@ export class MediaService {
     const uniqueKey = `workspaces/${workspaceId}/${Date.now()}-${Math.random().toString(36).substring(2, 9)}.${fileExtension}`;
 
     // Upload to Cloudflare R2
-    const publicUrl = await this.storage.uploadFile(uniqueKey, file.buffer, file.mimetype);
+    const publicUrl = await this.storage.uploadFile(
+      uniqueKey,
+      file.buffer,
+      file.mimetype,
+    );
 
     // Save record to DB
     const media = await this.db.media.create({
@@ -61,7 +65,11 @@ export class MediaService {
     });
   }
 
-  async replaceMedia(workspaceId: string, mediaId: string, newFile: Express.Multer.File) {
+  async replaceMedia(
+    workspaceId: string,
+    mediaId: string,
+    newFile: Express.Multer.File,
+  ) {
     const oldMedia = await this.db.media.findFirst({
       where: { id: mediaId, workspaceId, deletedAt: null },
     });
@@ -74,7 +82,11 @@ export class MediaService {
     const fileExtension = newFile.originalname.split('.').pop();
     const uniqueKey = `workspaces/${workspaceId}/${Date.now()}-${Math.random().toString(36).substring(2, 9)}.${fileExtension}`;
 
-    const newUrl = await this.storage.uploadFile(uniqueKey, newFile.buffer, newFile.mimetype);
+    const newUrl = await this.storage.uploadFile(
+      uniqueKey,
+      newFile.buffer,
+      newFile.mimetype,
+    );
 
     // Delete old file from R2
     await this.storage.deleteFile(oldMedia.fileKey);

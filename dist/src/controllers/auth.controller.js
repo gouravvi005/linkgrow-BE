@@ -33,7 +33,9 @@ let AuthController = class AuthController {
             email,
             authority: ['user'],
             password,
-            accountUserName: (userName || email.split('@')[0]).toLowerCase().replace(/\s+/g, '_'),
+            accountUserName: (userName || email.split('@')[0])
+                .toLowerCase()
+                .replace(/\s+/g, '_'),
         };
         this.users.push(newUser);
         return {

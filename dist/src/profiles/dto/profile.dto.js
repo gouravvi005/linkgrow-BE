@@ -3,7 +3,11 @@ Object.defineProperty(exports, "__esModule", { value: true });
 exports.updateProfileSchema = exports.createProfileSchema = void 0;
 const zod_1 = require("zod");
 exports.createProfileSchema = zod_1.z.object({
-    username: zod_1.z.string().min(3).max(30).regex(/^[a-zA-Z0-9-_]+$/, {
+    username: zod_1.z
+        .string()
+        .min(3)
+        .max(30)
+        .regex(/^[a-zA-Z0-9-_]+$/, {
         message: 'Username must contain only alphanumeric characters, dashes, or underscores',
     }),
     title: zod_1.z.string().max(100).optional(),

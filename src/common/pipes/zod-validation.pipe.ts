@@ -7,7 +7,11 @@ export class ZodValidationPipe implements PipeTransform {
 
   transform(value: any, metadata: ArgumentMetadata) {
     // We only validate body, query, and params using this pipe
-    if (metadata.type !== 'body' && metadata.type !== 'query' && metadata.type !== 'param') {
+    if (
+      metadata.type !== 'body' &&
+      metadata.type !== 'query' &&
+      metadata.type !== 'param'
+    ) {
       return value;
     }
     const result = this.schema.safeParse(value);

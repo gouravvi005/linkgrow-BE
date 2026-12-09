@@ -6,6 +6,7 @@ import { Logger } from 'nestjs-pino';
 import { GlobalExceptionFilter } from '@/common/filters/http-exception.filter';
 import { TransformInterceptor } from '@/common/interceptors/transform.interceptor';
 import { ConfigService } from '@nestjs/config';
+import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 import { json, urlencoded } from 'express';
 import type { Request, Response, NextFunction } from 'express';
 
@@ -13,7 +14,8 @@ import type { Request, Response, NextFunction } from 'express';
 const isRedisNoise = (str: string) => {
   const s = str.toLowerCase();
   return (
-    (s.includes('econnrefused') && (s.includes('6379') || s.includes('redis'))) ||
+    (s.includes('econnrefused') &&
+      (s.includes('6379') || s.includes('redis'))) ||
     s.includes('connection is closed') ||
     s.includes('ioredis')
   );
@@ -21,13 +23,19 @@ const isRedisNoise = (str: string) => {
 
 const originalConsoleError = console.error;
 console.error = (...args: any[]) => {
-  const noise = args.some((arg) => arg && isRedisNoise(String(arg.message || arg.stack || arg)));
+  const noise = args.some(
+    (arg) => arg && isRedisNoise(String(arg.message || arg.stack || arg)),
+  );
   if (noise) return;
   originalConsoleError(...args);
 };
 
 const originalStderrWrite = process.stderr.write.bind(process.stderr);
-process.stderr.write = (chunk: any, encoding?: any, callback?: any): boolean => {
+process.stderr.write = (
+  chunk: any,
+  encoding?: any,
+  callback?: any,
+): boolean => {
   const str = String(chunk);
   if (isRedisNoise(str)) {
     if (callback) callback();
@@ -116,7 +124,20 @@ async function bootstrap() {
   // API Versioning prefix
   app.setGlobalPrefix('api/v1');
 
+  // Swagger / OpenAPI Documentation
+  const swaggerConfig = new DocumentBuilder()
+    .setTitle('LinkGrow SaaS API')
+    .setDescription(
+      'REST API documentation for LinkGrow authentication, profiles, links, analytics, dashboards, and admin management',
+    )
+    .setVersion('1.0')
+    .addBearerAuth()
+    .build();
+  const document = SwaggerModule.createDocument(app, swaggerConfig);
+  SwaggerModule.setup('api/docs', app, document);
+
   await app.listen(port);
   console.log(`Application is running on: http://localhost:${port}/api/v1`);
+  console.log(`Swagger docs available at: http://localhost:${port}/api/docs`);
 }
 bootstrap();

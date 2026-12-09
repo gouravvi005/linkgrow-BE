@@ -1,49 +1,79 @@
-﻿import {
+import {
   Controller,
   Get,
   Post,
   Patch,
-  Body,
+  Delete,
   Param,
+  Body,
+  Req,
   UseGuards,
 } from '@nestjs/common';
 import { AuthGuard } from '@/auth/guards/auth.guard';
 import { ProfilesService } from './profiles.service';
-import { ActiveWorkspaceId } from '@/auth/decorators/active-workspace.decorator';
-import { ZodValidationPipe } from '@/common/pipes/zod-validation.pipe';
-import { createProfileSchema, updateProfileSchema } from './dto/profile.dto';
-import type { CreateProfileDto, UpdateProfileDto } from './dto/profile.dto';
 
-@Controller('profile')
+@Controller('profiles')
 export class ProfilesController {
   constructor(private readonly profilesService: ProfilesService) {}
 
+  @Get('me')
+  @UseGuards(AuthGuard)
+  async getMyProfile(@Req() req: any) {
+    const userId = req.user?.id || req.session?.userId;
+    return this.profilesService.getMyProfile(userId);
+  }
+
+  @Get('handle/:username')
+  async findByUsername(@Param('username') username: string) {
+    return this.profilesService.findByUsername(username);
+  }
+
+  @Get(':id')
+  @UseGuards(AuthGuard)
+  async findById(@Param('id') id: string) {
+    return this.profilesService.findById(id);
+  }
+
   @Get()
   @UseGuards(AuthGuard)
-  async getProfile(@ActiveWorkspaceId() workspaceId: string) {
-    return this.profilesService.getProfileByWorkspace(workspaceId);
+  async findAll() {
+    return this.profilesService.getAllProfiles();
   }
 
   @Post()
   @UseGuards(AuthGuard)
-  async createProfile(
-    @ActiveWorkspaceId() workspaceId: string,
-    @Body(new ZodValidationPipe(createProfileSchema)) body: CreateProfileDto,
-  ) {
-    return this.profilesService.createProfile(workspaceId, body);
+  async createProfile(@Body() body: any, @Req() req: any) {
+    const userId = req.user?.id || req.session?.userId;
+    return this.profilesService.createProfile(body, userId);
   }
 
-  @Patch()
+  @Patch('me')
+  @UseGuards(AuthGuard)
+  async updateMyProfile(@Body() body: any, @Req() req: any) {
+    const userId = req.user?.id || req.session?.userId;
+    return this.profilesService.updateProfile(undefined, body, userId);
+  }
+
+  @Patch(':id/toggle-status')
+  @UseGuards(AuthGuard)
+  async toggleStatus(@Param('id') id: string) {
+    return this.profilesService.toggleStatus(id);
+  }
+
+  @Patch(':id')
   @UseGuards(AuthGuard)
   async updateProfile(
-    @ActiveWorkspaceId() workspaceId: string,
-    @Body(new ZodValidationPipe(updateProfileSchema)) body: UpdateProfileDto,
+    @Param('id') id: string,
+    @Body() body: any,
+    @Req() req: any,
   ) {
-    return this.profilesService.updateProfile(workspaceId, body);
+    const userId = req.user?.id || req.session?.userId;
+    return this.profilesService.updateProfile(id, body, userId);
   }
 
-  @Get('public/:username')
-  async getPublicProfile(@Param('username') username: string) {
-    return this.profilesService.getPublicProfile(username);
+  @Delete(':id')
+  @UseGuards(AuthGuard)
+  async deleteProfile(@Param('id') id: string) {
+    return this.profilesService.deleteProfile(id);
   }
 }

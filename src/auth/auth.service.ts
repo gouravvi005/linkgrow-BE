@@ -28,12 +28,20 @@ export class AuthService implements OnModuleInit {
       },
       socialProviders: {
         google: {
-          clientId: this.config.get<string>('GOOGLE_AUTH_CLIENT_ID') || 'mock_google_id',
-          clientSecret: this.config.get<string>('GOOGLE_AUTH_CLIENT_SECRET') || 'mock_google_secret',
+          clientId:
+            this.config.get<string>('GOOGLE_AUTH_CLIENT_ID') ||
+            'mock_google_id',
+          clientSecret:
+            this.config.get<string>('GOOGLE_AUTH_CLIENT_SECRET') ||
+            'mock_google_secret',
         },
         github: {
-          clientId: this.config.get<string>('GITHUB_AUTH_CLIENT_ID') || 'mock_github_id',
-          clientSecret: this.config.get<string>('GITHUB_AUTH_CLIENT_SECRET') || 'mock_github_secret',
+          clientId:
+            this.config.get<string>('GITHUB_AUTH_CLIENT_ID') ||
+            'mock_github_id',
+          clientSecret:
+            this.config.get<string>('GITHUB_AUTH_CLIENT_SECRET') ||
+            'mock_github_secret',
         },
       },
       user: {
@@ -51,6 +59,15 @@ export class AuthService implements OnModuleInit {
       secret,
       baseURL: url,
       basePath: '/api/v1/auth',
+      trustedOrigins: [
+        'http://localhost:3000',
+        'http://localhost:5000',
+        'http://127.0.0.1:3000',
+        'http://127.0.0.1:5000',
+      ],
+      advanced: {
+        disableCSRFCheck: true,
+      },
     });
   }
 

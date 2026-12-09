@@ -8,20 +8,29 @@ var __decorate = (this && this.__decorate) || function (decorators, target, key,
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.LinksModule = void 0;
 const common_1 = require("@nestjs/common");
-const links_service_1 = require("./links.service");
 const links_controller_1 = require("./links.controller");
+const links_service_1 = require("./links.service");
 const links_repository_1 = require("./links.repository");
 const categories_repository_1 = require("./categories.repository");
-const profiles_module_1 = require("../profiles/profiles.module");
+const social_links_repository_1 = require("./social-links.repository");
 let LinksModule = class LinksModule {
 };
 exports.LinksModule = LinksModule;
 exports.LinksModule = LinksModule = __decorate([
     (0, common_1.Module)({
-        imports: [profiles_module_1.ProfilesModule],
         controllers: [links_controller_1.LinksController],
-        providers: [links_service_1.LinksService, links_repository_1.LinksRepository, categories_repository_1.CategoriesRepository],
-        exports: [links_service_1.LinksService, links_repository_1.LinksRepository, categories_repository_1.CategoriesRepository],
+        providers: [
+            links_service_1.LinksService,
+            links_repository_1.LinksRepository,
+            categories_repository_1.CategoriesRepository,
+            social_links_repository_1.SocialLinksRepository,
+        ],
+        exports: [
+            links_service_1.LinksService,
+            links_repository_1.LinksRepository,
+            categories_repository_1.CategoriesRepository,
+            social_links_repository_1.SocialLinksRepository,
+        ],
     })
 ], LinksModule);
 //# sourceMappingURL=links.module.js.map

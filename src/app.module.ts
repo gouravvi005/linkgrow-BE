@@ -19,6 +19,9 @@ import { WhatsappModule } from '@/whatsapp/whatsapp.module';
 import { PaymentsModule } from '@/payments/payments.module';
 import { HealthModule } from '@/health/health.module';
 import { AdminModule } from '@/admin/admin.module';
+import { DashboardModule } from '@/dashboard/dashboard.module';
+import { NotificationsModule } from '@/notifications/notifications.module';
+import { SubscriptionsModule } from '@/subscriptions/subscriptions.module';
 import { RateLimitGuard } from '@/common/guards/rate-limit.guard';
 import { XssMiddleware } from '@/common/middleware/xss.middleware';
 
@@ -60,6 +63,9 @@ import { RolesController } from './controllers/roles.controller';
     PaymentsModule,
     HealthModule,
     AdminModule,
+    DashboardModule,
+    NotificationsModule,
+    SubscriptionsModule,
   ],
   controllers: [
     AppController,

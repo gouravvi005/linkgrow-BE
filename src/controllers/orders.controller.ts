@@ -1,4 +1,10 @@
-﻿import { Controller, Get, Param, Query, NotFoundException } from '@nestjs/common';
+﻿import {
+  Controller,
+  Get,
+  Param,
+  Query,
+  NotFoundException,
+} from '@nestjs/common';
 import { ordersData, orderDetailsData } from '../mock-data/ordersData';
 import paginate from '../utils/paginate';
 import sortBy, { Primer } from '../utils/sortBy';
@@ -21,14 +27,10 @@ export class OrdersController {
     if (sortKey) {
       if (sortKey === 'paymentMehod') {
         data.sort(
-          sortBy(sortKey, order === 'desc', (a) =>
-            (a as string).toUpperCase(),
-          ),
+          sortBy(sortKey, order === 'desc', (a) => (a as string).toUpperCase()),
         );
       } else {
-        data.sort(
-          sortBy(sortKey, order === 'desc', parseInt as Primer),
-        );
+        data.sort(sortBy(sortKey, order === 'desc', parseInt as Primer));
       }
     }
 
@@ -37,11 +39,7 @@ export class OrdersController {
       total = data.length;
     }
 
-    data = paginate(
-      data,
-      parseInt(pageSize),
-      parseInt(pageIndex),
-    );
+    data = paginate(data, parseInt(pageSize), parseInt(pageIndex));
 
     return {
       list: data,

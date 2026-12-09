@@ -1,4 +1,9 @@
-import { Injectable, BadRequestException, NotFoundException, Logger } from '@nestjs/common';
+import {
+  Injectable,
+  BadRequestException,
+  NotFoundException,
+  Logger,
+} from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { DatabaseService } from '@/database/database.service';
 import { EmailService } from '@/email/email.service';
@@ -19,17 +24,26 @@ export class PaymentsService {
     private readonly email: EmailService,
     private readonly whatsapp: WhatsappService,
   ) {
-    this.stripe = new Stripe(this.config.get<string>('STRIPE_SECRET_KEY') || 'mock_key', {
-      apiVersion: '2025-01-27.acacia' as any,
-    });
+    this.stripe = new Stripe(
+      this.config.get<string>('STRIPE_SECRET_KEY') || 'mock_key',
+      {
+        apiVersion: '2025-01-27.acacia' as any,
+      },
+    );
     this.razorpay = new Razorpay({
       key_id: this.config.get<string>('RAZORPAY_KEY_ID') || 'mock_key',
-      key_secret: this.config.get<string>('RAZORPAY_KEY_SECRET') || 'mock_secret',
+      key_secret:
+        this.config.get<string>('RAZORPAY_KEY_SECRET') || 'mock_secret',
     });
   }
 
   // --- Checkout session creation ---
-  async createStripeCheckout(workspaceId: string, planId: string, successUrl: string, cancelUrl: string) {
+  async createStripeCheckout(
+    workspaceId: string,
+    planId: string,
+    successUrl: string,
+    cancelUrl: string,
+  ) {
     const plan = await this.db.plan.findUnique({ where: { id: planId } });
     if (!plan || !plan.stripePriceId) {
       throw new NotFoundException('Plan or Stripe Price ID not configured');
@@ -69,20 +83,27 @@ export class PaymentsService {
 
   // --- Webhooks processing ---
   async handleStripeWebhook(rawBody: Buffer, signature: string) {
-    const webhookSecret = this.config.get<string>('STRIPE_WEBHOOK_SECRET') || '';
+    const webhookSecret =
+      this.config.get<string>('STRIPE_WEBHOOK_SECRET') || '';
     let event: Stripe.Event;
 
     try {
-      event = this.stripe.webhooks.constructEvent(rawBody, signature, webhookSecret);
+      event = this.stripe.webhooks.constructEvent(
+        rawBody,
+        signature,
+        webhookSecret,
+      );
     } catch (err: any) {
-      this.logger.error(`Stripe Webhook Signature Verification Failed: ${err.message}`);
+      this.logger.error(
+        `Stripe Webhook Signature Verification Failed: ${err.message}`,
+      );
       throw new BadRequestException('Webhook signature verification failed');
     }
 
     this.logger.log(`Received Stripe Webhook event: ${event.type}`);
 
     if (event.type === 'checkout.session.completed') {
-      const session = event.data.object as Stripe.Checkout.Session;
+      const session = event.data.object;
       const workspaceId = session.metadata?.workspaceId;
       const planId = session.metadata?.planId;
 
@@ -101,7 +122,8 @@ export class PaymentsService {
   }
 
   async handleRazorpayWebhook(body: any, signature: string) {
-    const webhookSecret = this.config.get<string>('RAZORPAY_WEBHOOK_SECRET') || '';
+    const webhookSecret =
+      this.config.get<string>('RAZORPAY_WEBHOOK_SECRET') || '';
     const hash = crypto
       .createHmac('sha256', webhookSecret)
       .update(JSON.stringify(body))

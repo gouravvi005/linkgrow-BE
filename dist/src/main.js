@@ -11,10 +11,12 @@ const nestjs_pino_1 = require("nestjs-pino");
 const http_exception_filter_1 = require("./common/filters/http-exception.filter");
 const transform_interceptor_1 = require("./common/interceptors/transform.interceptor");
 const config_1 = require("@nestjs/config");
+const swagger_1 = require("@nestjs/swagger");
 const express_1 = require("express");
 const isRedisNoise = (str) => {
     const s = str.toLowerCase();
-    return ((s.includes('econnrefused') && (s.includes('6379') || s.includes('redis'))) ||
+    return ((s.includes('econnrefused') &&
+        (s.includes('6379') || s.includes('redis'))) ||
         s.includes('connection is closed') ||
         s.includes('ioredis'));
 };
@@ -83,8 +85,17 @@ async function bootstrap() {
     app.useGlobalInterceptors(new transform_interceptor_1.TransformInterceptor());
     app.useGlobalFilters(new http_exception_filter_1.GlobalExceptionFilter());
     app.setGlobalPrefix('api/v1');
+    const swaggerConfig = new swagger_1.DocumentBuilder()
+        .setTitle('LinkGrow SaaS API')
+        .setDescription('REST API documentation for LinkGrow authentication, profiles, links, analytics, dashboards, and admin management')
+        .setVersion('1.0')
+        .addBearerAuth()
+        .build();
+    const document = swagger_1.SwaggerModule.createDocument(app, swaggerConfig);
+    swagger_1.SwaggerModule.setup('api/docs', app, document);
     await app.listen(port);
     console.log(`Application is running on: http://localhost:${port}/api/v1`);
+    console.log(`Swagger docs available at: http://localhost:${port}/api/docs`);
 }
 bootstrap();
 //# sourceMappingURL=main.js.map

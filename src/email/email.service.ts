@@ -8,7 +8,11 @@ export class EmailService {
     @InjectQueue('email-processing') private readonly emailQueue: Queue,
   ) {}
 
-  async sendEmail(to: string, templateName: string, context: any): Promise<void> {
+  async sendEmail(
+    to: string,
+    templateName: string,
+    context: any,
+  ): Promise<void> {
     await this.emailQueue.add('send-email', {
       to,
       templateName,

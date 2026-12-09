@@ -284,12 +284,7 @@ exports.pricingPlansData = {
                 monthly: 59,
                 annually: 500,
             },
-            features: [
-                'taskManagement',
-                'managementTools',
-                'reporting',
-                'support',
-            ],
+            features: ['taskManagement', 'managementTools', 'reporting', 'support'],
             recommended: false,
         },
         {

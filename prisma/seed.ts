@@ -76,10 +76,10 @@ async function main() {
     },
   });
 
-  console.log('Seeding Roles...');
+  console.log('Seeding Roles & Permissions...');
   const roleSuperAdmin = await prisma.role.create({
     data: {
-      name: 'SUPERADMIN',
+      name: 'SUPER_ADMIN',
       description: 'Platform Super Administrator',
     },
   });
@@ -87,7 +87,7 @@ async function main() {
   const roleAdmin = await prisma.role.create({
     data: {
       name: 'ADMIN',
-      description: 'Workspace Administrator',
+      description: 'Platform & Workspace Administrator',
     },
   });
 
@@ -105,11 +105,76 @@ async function main() {
     },
   });
 
+  const permissionNames = [
+    'links:create',
+    'links:read',
+    'links:update',
+    'links:delete',
+    'analytics:read',
+    'users:read',
+    'users:manage',
+    'admin:dashboard',
+  ];
+
+  const permissions = await Promise.all(
+    permissionNames.map((name) =>
+      prisma.permission.create({
+        data: { name, description: `Permission for ${name}` },
+      }),
+    ),
+  );
+
+  for (const perm of permissions) {
+    await prisma.rolePermission.createMany({
+      data: [
+        { roleId: roleSuperAdmin.id, permissionId: perm.id },
+        { roleId: roleOwner.id, permissionId: perm.id },
+      ],
+    });
+    if (perm.name !== 'users:manage') {
+      await prisma.rolePermission.create({
+        data: { roleId: roleAdmin.id, permissionId: perm.id },
+      });
+    }
+    if (perm.name.startsWith('links:') || perm.name === 'analytics:read') {
+      await prisma.rolePermission.create({
+        data: { roleId: roleUser.id, permissionId: perm.id },
+      });
+    }
+  }
+
   console.log('Hashing passwords...');
   const hashedDefaultPassword = await hashPassword('123Qwe');
 
   console.log('Seeding Users...');
   
+  // Super Admin user
+  const superAdminUser = await prisma.user.create({
+    data: {
+      name: 'Super Admin',
+      email: 'superadmin@linkgrow.io',
+      username: 'superadmin',
+      emailVerified: true,
+      phone: '+1234567000',
+      password: hashedDefaultPassword,
+      provider: 'credentials',
+      role: 'SUPER_ADMIN',
+      subscription: 'enterprise',
+      avatar: '/img/avatars/thumb-1.jpg',
+      status: 'active',
+      lastLogin: new Date(),
+    },
+  });
+
+  await prisma.account.create({
+    data: {
+      userId: superAdminUser.id,
+      providerId: 'credential',
+      accountId: superAdminUser.id,
+      password: hashedDefaultPassword,
+    },
+  });
+
   // Admin user
   const adminUser = await prisma.user.create({
     data: {
@@ -120,7 +185,7 @@ async function main() {
       phone: '+1234567890',
       password: hashedDefaultPassword,
       provider: 'credentials',
-      role: 'admin',
+      role: 'ADMIN',
       subscription: 'pro',
       avatar: '/img/avatars/thumb-1.jpg',
       status: 'active',
@@ -131,8 +196,8 @@ async function main() {
   await prisma.account.create({
     data: {
       userId: adminUser.id,
-      providerId: 'email',
-      accountId: adminUser.email,
+      providerId: 'credential',
+      accountId: adminUser.id,
       password: hashedDefaultPassword,
     },
   });
@@ -147,7 +212,7 @@ async function main() {
       phone: '+1987654321',
       password: hashedDefaultPassword,
       provider: 'credentials',
-      role: 'user',
+      role: 'USER',
       subscription: 'free',
       avatar: '/img/avatars/thumb-2.jpg',
       status: 'active',
@@ -158,8 +223,8 @@ async function main() {
   await prisma.account.create({
     data: {
       userId: regularUser.id,
-      providerId: 'email',
-      accountId: regularUser.email,
+      providerId: 'credential',
+      accountId: regularUser.id,
       password: hashedDefaultPassword,
     },
   });

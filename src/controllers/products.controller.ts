@@ -1,4 +1,10 @@
-﻿import { Controller, Get, Query, Param, NotFoundException } from '@nestjs/common';
+﻿import {
+  Controller,
+  Get,
+  Query,
+  Param,
+  NotFoundException,
+} from '@nestjs/common';
 import { productsData } from '../mock-data/productData';
 import paginate from '../utils/paginate';
 import sortBy, { Primer } from '../utils/sortBy';
@@ -21,14 +27,10 @@ export class ProductsController {
     if (sortKey) {
       if (sortKey === 'category' || sortKey === 'name') {
         data.sort(
-          sortBy(sortKey, order === 'desc', (a) =>
-            (a as string).toUpperCase(),
-          ),
+          sortBy(sortKey, order === 'desc', (a) => (a as string).toUpperCase()),
         );
       } else {
-        data.sort(
-          sortBy(sortKey, order === 'desc', parseInt as Primer),
-        );
+        data.sort(sortBy(sortKey, order === 'desc', parseInt as Primer));
       }
     }
 
@@ -37,11 +39,7 @@ export class ProductsController {
       total = data.length;
     }
 
-    data = paginate(
-      data,
-      parseInt(pageSize),
-      parseInt(pageIndex),
-    );
+    data = paginate(data, parseInt(pageSize), parseInt(pageIndex));
 
     return {
       list: data,

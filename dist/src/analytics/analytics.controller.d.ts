@@ -29,4 +29,53 @@ export declare class AnalyticsController {
             deviceType: string | null;
         }[];
     }>;
+    getOverview(workspaceId: string): Promise<{
+        totalClicks: number;
+        clicksByDevice: {
+            device: string;
+            count: number;
+        }[];
+        clicksByCountry: {
+            country: string;
+            count: number;
+        }[];
+        dailyStats: {
+            id: string;
+            createdAt: Date;
+            updatedAt: Date;
+            profileId: string;
+            linkId: string | null;
+            date: Date;
+            clicksCount: number;
+            visitorsCount: number;
+            countryCode: string | null;
+            deviceType: string | null;
+        }[];
+    }>;
+    getClicks(workspaceId: string): Promise<({
+        link: {
+            url: string;
+            id: string;
+            title: string;
+        } | null;
+    } & {
+        id: string;
+        createdAt: Date;
+        profileId: string;
+        visitorId: string;
+        country: string | null;
+        city: string | null;
+        device: string | null;
+        os: string | null;
+        browser: string | null;
+        referrer: string | null;
+        utmSource: string | null;
+        utmMedium: string | null;
+        utmCampaign: string | null;
+        linkId: string | null;
+    })[]>;
+    getVisitors(workspaceId: string): Promise<{
+        uniqueVisitors: number;
+        totalEvents: number;
+    }>;
 }

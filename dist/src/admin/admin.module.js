@@ -9,24 +9,23 @@ Object.defineProperty(exports, "__esModule", { value: true });
 exports.AdminModule = void 0;
 const common_1 = require("@nestjs/common");
 const bullmq_1 = require("@nestjs/bullmq");
-const axios_1 = require("@nestjs/axios");
-const outbound_webhook_service_1 = require("./outbound-webhook.service");
 const admin_controller_1 = require("./admin.controller");
-const webhook_worker_1 = require("../workers/webhook.worker");
+const admin_users_controller_1 = require("./admin-users.controller");
+const admin_service_1 = require("./admin.service");
+const outbound_webhook_service_1 = require("./outbound-webhook.service");
 let AdminModule = class AdminModule {
 };
 exports.AdminModule = AdminModule;
 exports.AdminModule = AdminModule = __decorate([
     (0, common_1.Module)({
         imports: [
-            axios_1.HttpModule,
             bullmq_1.BullModule.registerQueue({
                 name: 'webhook-processing',
             }),
         ],
-        controllers: [admin_controller_1.AdminController],
-        providers: [outbound_webhook_service_1.OutboundWebhookService, webhook_worker_1.WebhookWorker],
-        exports: [outbound_webhook_service_1.OutboundWebhookService, bullmq_1.BullModule],
+        controllers: [admin_controller_1.AdminController, admin_users_controller_1.AdminUsersController],
+        providers: [admin_service_1.AdminService, outbound_webhook_service_1.OutboundWebhookService],
+        exports: [admin_service_1.AdminService, outbound_webhook_service_1.OutboundWebhookService],
     })
 ], AdminModule);
 //# sourceMappingURL=admin.module.js.map

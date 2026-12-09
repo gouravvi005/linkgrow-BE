@@ -28,6 +28,9 @@ const whatsapp_module_1 = require("./whatsapp/whatsapp.module");
 const payments_module_1 = require("./payments/payments.module");
 const health_module_1 = require("./health/health.module");
 const admin_module_1 = require("./admin/admin.module");
+const dashboard_module_1 = require("./dashboard/dashboard.module");
+const notifications_module_1 = require("./notifications/notifications.module");
+const subscriptions_module_1 = require("./subscriptions/subscriptions.module");
 const rate_limit_guard_1 = require("./common/guards/rate-limit.guard");
 const xss_middleware_1 = require("./common/middleware/xss.middleware");
 const auth_controller_1 = require("./controllers/auth.controller");
@@ -73,6 +76,9 @@ exports.AppModule = AppModule = __decorate([
             payments_module_1.PaymentsModule,
             health_module_1.HealthModule,
             admin_module_1.AdminModule,
+            dashboard_module_1.DashboardModule,
+            notifications_module_1.NotificationsModule,
+            subscriptions_module_1.SubscriptionsModule,
         ],
         controllers: [
             app_controller_1.AppController,

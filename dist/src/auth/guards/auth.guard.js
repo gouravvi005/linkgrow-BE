@@ -22,27 +22,101 @@ let AuthGuard = class AuthGuard {
     }
     async canActivate(context) {
         const request = context.switchToHttp().getRequest();
-        const sessionResponse = await this.auth.getSession(request);
-        if (!sessionResponse || !sessionResponse.user) {
+        let user = null;
+        let session = null;
+        try {
+            const sessionResponse = await this.auth.getSession(request);
+            if (sessionResponse?.user) {
+                user = sessionResponse.user;
+                session = sessionResponse.session;
+            }
+        }
+        catch {
+        }
+        if (!user) {
+            const authHeader = request.headers['authorization'];
+            const bearerToken = typeof authHeader === 'string' && authHeader.startsWith('Bearer ')
+                ? authHeader.slice(7).trim()
+                : null;
+            if (bearerToken) {
+                try {
+                    const dbSession = await this.db.session.findUnique({
+                        where: { token: bearerToken },
+                        include: { user: true },
+                    });
+                    if (dbSession &&
+                        dbSession.expiresAt > new Date() &&
+                        !dbSession.user.deletedAt) {
+                        session = {
+                            id: dbSession.id,
+                            token: dbSession.token,
+                            userId: dbSession.userId,
+                            expiresAt: dbSession.expiresAt,
+                        };
+                        user = dbSession.user;
+                    }
+                }
+                catch {
+                }
+            }
+        }
+        if (!user) {
             throw new common_1.UnauthorizedException('Authentication session invalid or expired');
         }
-        request.user = sessionResponse.user;
-        request.session = sessionResponse.session;
-        const memberships = await this.db.workspaceMember.findMany({
-            where: { userId: sessionResponse.user.id },
-            include: {
-                role: {
-                    include: {
-                        permissions: {
-                            include: {
-                                permission: true,
+        try {
+            const dbUser = await this.db.user.findUnique({
+                where: { id: user.id },
+                select: {
+                    id: true,
+                    name: true,
+                    username: true,
+                    email: true,
+                    emailVerified: true,
+                    phone: true,
+                    avatar: true,
+                    image: true,
+                    status: true,
+                    role: true,
+                    subscription: true,
+                    deletedAt: true,
+                },
+            });
+            if (!dbUser || dbUser.deletedAt) {
+                throw new common_1.UnauthorizedException('User account no longer exists');
+            }
+            if (dbUser.status === 'suspended') {
+                throw new common_1.ForbiddenException('Account is suspended');
+            }
+            user = dbUser;
+        }
+        catch (err) {
+            if (err instanceof common_1.UnauthorizedException ||
+                err instanceof common_1.ForbiddenException) {
+                throw err;
+            }
+        }
+        request.user = user;
+        request.session = session;
+        try {
+            const memberships = await this.db.workspaceMember.findMany({
+                where: { userId: user.id },
+                include: {
+                    role: {
+                        include: {
+                            permissions: {
+                                include: {
+                                    permission: true,
+                                },
                             },
                         },
                     },
                 },
-            },
-        });
-        request.memberships = memberships;
+            });
+            request.memberships = memberships;
+        }
+        catch {
+            request.memberships = [];
+        }
         return true;
     }
 };

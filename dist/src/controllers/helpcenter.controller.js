@@ -81,7 +81,9 @@ let HelpCenterController = class HelpCenterController {
         const { articleIds } = body;
         if (articleIds && Array.isArray(articleIds)) {
             this.articles = this.articles.filter((item) => !articleIds.includes(item.id));
-            const filteredManaged = this.managedList.getList().filter((item) => !articleIds.includes(item.id));
+            const filteredManaged = this.managedList
+                .getList()
+                .filter((item) => !articleIds.includes(item.id));
             this.managedList.setList(filteredManaged);
         }
         return {};
